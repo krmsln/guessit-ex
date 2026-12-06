@@ -8,13 +8,9 @@
 const PORT = process.env.PORT || 3000;
 
 // The URL used to connect to the PostgreSQL database. It has the shape
-// postgresql://USER:PASSWORD@HOST:PORT/DATABASE. Change the password to match
-// the one you set when you ran schema.sql.
-<<<<<<< HEAD
-const DATABASE_URL = 'postgresql://guessit:change-me-now@localhost:5434/guessit';
-=======
+// postgresql://USER:PASSWORD@HOST:PORT/DATABASE. Set it with the DATABASE_URL
+// environment variable, with the password you set when you ran schema.sql.
 const DATABASE_URL = process.env.DATABASE_URL || 'postgresql://guessit@localhost:5432/guessit';
->>>>>>> 15d90a2c3835e749aa7e2556902c481f1f493ffe
 
 // The colour used for the page's accent (buttons, title). Change it if you
 // like a different look.
@@ -181,8 +177,8 @@ app.post('/games/:id/guesses', async (req, res, next) => {
       // Add one to the game's attempts. When the guess equals the secret, also
       // set found_at to the current time (NOW()); otherwise leave found_at
       // unchanged. The game to update is `game` (its ID is `game.id`).
-      const updateQuery = ''; // <-- IMPLEMENT ME
-      await db.query(updateQuery);
+      const updateQuery = 'UPDATE game SET attempts = attempts + 1, found_at = CASE WHEN secret = $1 THEN NOW() ELSE found_at END WHERE id = $2';
+      await db.query(updateQuery, [guess, game.id]);
     }
 
     res.redirect('/games/' + game.id + '?guess=' + encodeURIComponent(req.body.guess || ''));
@@ -203,8 +199,8 @@ app.post('/games/:id/delete', async (req, res, next) => {
     // Give up.
     //
     // Delete `game` from the database (its ID is `game.id`).
-    const deleteQuery = ''; // <-- IMPLEMENT ME
-    await db.query(deleteQuery);
+    const deleteQuery = 'DELETE FROM game WHERE id = $1';
+    await db.query(deleteQuery, [game.id]);
 
     res.redirect('/');
   } catch (err) {
